@@ -1,3 +1,5 @@
+global using ChatMessage = Microsoft.Extensions.AI.ChatMessage;
+
 namespace MeridianAgent.Infrastructure.AI;
 /// <summary>
 /// A chat client that answers a transport hiccup with a second attempt instead of handing the

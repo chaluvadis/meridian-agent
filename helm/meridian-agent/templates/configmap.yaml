@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: meridian-config
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    app: meridian-agent
+    component: config
+data:
+  AI_BASE_URL: {{ .Values.web.env.AI_BASE_URL | quote }}
+  AI_MODEL: {{ .Values.web.env.AI_MODEL | quote }}
+  AI_TEMPERATURE: {{ .Values.web.env.AI_TEMPERATURE | quote }}
+  AI_MAX_TOKENS: {{ .Values.web.env.AI_MAX_TOKENS | quote }}
+  AI_REQUEST_TIMEOUT_SECONDS: {{ .Values.web.env.AI_REQUEST_TIMEOUT_SECONDS | quote }}
+  AI_RETRY_COUNT: {{ .Values.web.env.AI_RETRY_COUNT | quote }}
+  QDRANT_ENDPOINT: {{ .Values.web.env.QDRANT_ENDPOINT | quote }}
+  QDRANT_COLLECTION_PREFIX: {{ .Values.web.env.QDRANT_COLLECTION_PREFIX | quote }}
+  QDRANT_VECTOR_SIZE: {{ .Values.web.env.QDRANT_VECTOR_SIZE | quote }}
+  WEATHER_BASE_URL: {{ .Values.web.env.WEATHER_BASE_URL | quote }}
+  NOMINATIM_BASE_URL: {{ .Values.web.env.NOMINATIM_BASE_URL | quote }}
+  OSRM_BASE_URL: {{ .Values.web.env.OSRM_BASE_URL | quote }}
+  OVERPASS_BASE_URL: {{ .Values.web.env.OVERPASS_BASE_URL | quote }}
+  STORAGE__DATA_DIRECTORY: {{ .Values.web.env.STORAGE__DATA_DIRECTORY | quote }}
+  ASPNETCORE_ENVIRONMENT: {{ .Values.web.env.ASPNETCORE_ENVIRONMENT | quote }}
+  ASPNETCORE_URLS: {{ .Values.web.env.ASPNETCORE_URLS | quote }}

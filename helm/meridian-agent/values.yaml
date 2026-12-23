@@ -1,0 +1,53 @@
+# Meridian Agent - Helm values for local k8s deployment
+# Only the meridian-web application is deployed. Qdrant, OSRM, and Overpass
+# are optional backend services that the app degrades gracefully without.
+
+global:
+  namespace: meridian
+  image: docker.io/library/meridian-agent:local
+  imagePullPolicy: IfNotPresent
+
+web:
+  replicaCount: 1
+  port: 8080
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+  resources:
+    limits:
+      cpu: "1000m"
+      memory: "1Gi"
+    requests:
+      cpu: "250m"
+      memory: "512Mi"
+  env:
+    KILO_API_KEY: ""
+    AI_BASE_URL: "https://api.kilo.ai/api/gateway"
+    AI_MODEL: "anthropic/claude-sonnet-4.6"
+    AI_TEMPERATURE: "0.2"
+    AI_MAX_TOKENS: "2048"
+    AI_REQUEST_TIMEOUT_SECONDS: "120"
+    AI_RETRY_COUNT: "2"
+    QDRANT_ENDPOINT: "http://qdrant:6333"
+    QDRANT_COLLECTION_PREFIX: "meridian"
+    QDRANT_VECTOR_SIZE: "1536"
+    CONNECTION_STRINGS__MERIDIAN: "Data Source=/app/data/meridian.db"
+    WEATHER_BASE_URL: "https://api.openweathermap.org"
+    WEATHER_API_KEY: ""
+    NOMINATIM_BASE_URL: "https://nominatim.openstreetmap.org"
+    OSRM_BASE_URL: "http://osrm:5000"
+    OVERPASS_BASE_URL: "http://overpass:80/api"
+    STORAGE__DATA_DIRECTORY: "/app/samples"
+    ASPNETCORE_ENVIRONMENT: "Production"
+    ASPNETCORE_URLS: "http://+:8080"
+  volumeMounts:
+    - name: data
+      mountPath: /app/data
+
+ingress:
+  enabled: false
+  className: ""
+  host: localhost
+  path: /
+  pathType: Prefix

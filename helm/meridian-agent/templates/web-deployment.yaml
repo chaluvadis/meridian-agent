@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: meridian-web
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    app: meridian-web
+    component: web
+spec:
+  replicas: {{ .Values.web.replicaCount }}
+  selector:
+    matchLabels:
+      app: meridian-web
+  template:
+    metadata:
+      labels:
+        app: meridian-web
+    spec:
+      containers:
+        - name: meridian-web
+          image: {{ .Values.global.image }}
+          imagePullPolicy: {{ .Values.global.imagePullPolicy }}
+          ports:
+            - containerPort: {{ .Values.web.port }}
+              name: http
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: meridian-config
+            - secretRef:
+                name: meridian-secrets
+          env:
+            - name: KILO_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: meridian-secrets
+                  key: KILO_API_KEY
+            - name: WEATHER_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: meridian-secrets
+                  key: WEATHER_API_KEY
+          resources:
+{{ toYaml .Values.web.resources | indent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.web.port }}
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.web.port }}
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: meridian-web-pvc

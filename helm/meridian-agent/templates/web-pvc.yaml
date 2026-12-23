@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: meridian-web-pvc
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    app: meridian-agent
+    component: web
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 5Gi

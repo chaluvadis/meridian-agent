@@ -1,7 +1,7 @@
 # The Meridian Agent
 
 A hyper-personalized, privacy-first travel companion. Four agents run on one hosted model —
-`anthropic/claude-sonnet-4` served through [OpenRouter](https://openrouter.ai) —
+`meta-llama/llama-3.1-8b-instruct:free` served through [OpenRouter](https://openrouter.ai) —
 and cooperate as a pipeline that adapts to the traveler's preferences and the reality around them —
 weather, time of day, energy — while a "quiet guardian" agent flags local rules with friendly fixes.
 
@@ -13,16 +13,16 @@ start; the trade is an API key (`OPENROUTER_API_KEY`).
 
 ```
 User query ──► Context ──► Search ──► Safeguard ──► Synthesizer ──► user
-              (claude-sonnet) (claude-sonnet) (claude-sonnet)  (claude-sonnet)
+              (llama-3.1-8b) (llama-3.1-8b) (llama-3.1-8b)  (llama-3.1-8b)
 ```
 
 | Agent | Model | Job |
 | --- | --- | --- |
-| Context | `anthropic/claude-sonnet-4` | Reduce the profile to the constraints that matter for *this* query |
-| Search | `anthropic/claude-sonnet-4` | Propose 1–3 venues that fit the constraints *and* the current reality |
-| Safeguard | `anthropic/claude-sonnet-4` | Check the plan against the destination rulebook; flag with gentle fixes |
-| Synthesizer | `anthropic/claude-sonnet-4` | The only voice the user hears; streams the final concierge response |
-| JSON repair | `anthropic/claude-sonnet-4` | Repairs a reply that came back without usable JSON |
+| Context | `meta-llama/llama-3.1-8b-instruct:free` | Reduce the profile to the constraints that matter for *this* query |
+| Search | `meta-llama/llama-3.1-8b-instruct:free` | Propose 1–3 venues that fit the constraints *and* the current reality |
+| Safeguard | `meta-llama/llama-3.1-8b-instruct:free` | Check the plan against the destination rulebook; flag with gentle fixes |
+| Synthesizer | `meta-llama/llama-3.1-8b-instruct:free` | The only voice the user hears; streams the final concierge response |
+| JSON repair | `meta-llama/llama-3.1-8b-instruct:free` | Repairs a reply that came back without usable JSON |
 
 Every agent emits JSON (forced with the chat-completions `response_format`, which OpenRouter
 supports), parsed tamper-proof with the `JsonExtractor` (strips markdown fences, repairs trailing
@@ -99,7 +99,7 @@ All settings come from configuration / environment variables (double underscore 
 | --- | --- | --- |
 | `AI__BaseUrl` | `https://openrouter.ai/api/v1` | OpenRouter base URL; must be https (plain `http://` only for a loopback address, since the key rides in the Authorization header) |
 | `AI__ApiKey` | *(empty)* | OpenRouter API key (export as `OPENROUTER_API_KEY`) — required, the app fails fast without it |
-| `AI__Model` | `anthropic/claude-sonnet-4` | Chat model every agent and the JSON repair fallback use |
+| `AI__Model` | `meta-llama/llama-3.1-8b-instruct:free` | Chat model every agent and the JSON repair fallback use |
 | `AI__EmbeddingModel` | *(empty)* | Embeddings for Qdrant; empty = off, since OpenRouter hosts chat models only |
 | `AI__RequestTimeoutSeconds` | `120` | Per-request timeout |
 | `AI__RetryCount` | `2` | Retries with exponential backoff for rate limits and 5xx |
@@ -131,7 +131,8 @@ venues from the nearby list, and stay silent when nothing clears the confidence 
 No model is hardcoded at the call site: each agent takes its model as a constructor argument with a
 default (`AiOptions.DefaultModel`), so pointing the pipeline at a different model —
 `anthropic/claude-haiku-3.5` for speed and cost, `openrouter/auto` for OpenRouter's own
-difficulty routing — is a one-line change to `AI__Model`, with no rebuild. The same applies to the
+difficulty routing, or any `:free` model to run at no cost —
+is a one-line change to `AI__Model`, with no rebuild. The same applies to the
 whole host: setting `AI__BaseUrl` back to `https://api.openai.com/v1` restores the OpenAI path.
 
 ## Onboarding and the traveler profile

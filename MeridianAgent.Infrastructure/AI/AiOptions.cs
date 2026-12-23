@@ -6,7 +6,7 @@ namespace MeridianAgent.Infrastructure.AI;
 /// from Anthropic, Google, xAI, DeepSeek and more under one API key. Because OpenRouter speaks the
 /// chat-completions dialect, the same SDK wiring works against any compatible host by changing
 /// <see cref="BaseUrl"/>. Environment overrides use the <c>AI__</c> prefix, e.g. <c>AI__ApiKey</c>,
-/// <c>AI__Model=anthropic/claude-sonnet-4</c>.
+/// <c>AI__Model=meta-llama/llama-3.1-8b-instruct:free</c>.
 /// </summary>
 public sealed class AiOptions
 {
@@ -47,7 +47,7 @@ public sealed class AiOptions
     public const string DefaultBaseUrl = "https://openrouter.ai/api/v1";
 
     /// <summary>The chat model this app is built around.</summary>
-    public const string DefaultModel = "anthropic/claude-sonnet-4";
+    public const string DefaultModel = "meta-llama/llama-3.1-8b-instruct:free";
 
     /// <summary>
     /// Vector length of the embedding model an operator configures — 1536 for text-embedding-3-small,

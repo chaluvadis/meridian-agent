@@ -140,7 +140,7 @@ public class AiClientTests
         var options = provider.GetRequiredService<IOptions<AiOptions>>().Value;
 
         Assert.Equal("https://openrouter.ai/api/v1", options.BaseUrl);
-        Assert.Equal("anthropic/claude-sonnet-4", options.Model);
+        Assert.Equal("meta-llama/llama-3.1-8b-instruct:free", options.Model);
         Assert.Empty(options.EmbeddingModel);
         Assert.False(options.EmbeddingsConfigured);
         Assert.Equal(AiOptions.DefaultBaseUrl, options.BaseUrl);

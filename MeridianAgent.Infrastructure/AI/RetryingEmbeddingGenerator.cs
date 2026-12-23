@@ -1,30 +1,17 @@
 namespace MeridianAgent.Infrastructure.AI;
-
-using Microsoft.Extensions.AI;
-
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Abstractions;
-
 /// <summary>
 /// Embeddings behind the Qdrant rulebook search, retried through the same transient failures as the
 /// chat client — <see cref="ModelRetryPolicy"/> owns the classification and the backoff for both, so
 /// the two cannot drift apart. A restart of indexing is cheap, so a hiccup mid-index should not cost
 /// the whole destination its vector search.
 /// </summary>
-public sealed class RetryingEmbeddingGenerator : DelegatingEmbeddingGenerator<string, Embedding<float>>
+public sealed class RetryingEmbeddingGenerator(
+    IEmbeddingGenerator<string, Embedding<float>> innerGenerator,
+    int retryCount,
+    ILogger? logger = null) : DelegatingEmbeddingGenerator<string, Embedding<float>>(innerGenerator)
 {
-    private readonly int _retryCount;
-    private readonly ILogger _logger;
-
-    public RetryingEmbeddingGenerator(
-        IEmbeddingGenerator<string, Embedding<float>> innerGenerator,
-        int retryCount,
-        ILogger? logger = null)
-        : base(innerGenerator)
-    {
-        _retryCount = Math.Max(0, retryCount);
-        _logger = logger ?? NullLogger.Instance;
-    }
+    private readonly int _retryCount = Math.Max(0, retryCount);
+    private readonly ILogger _logger = logger ?? NullLogger.Instance;
 
     public override async Task<GeneratedEmbeddings<Embedding<float>>> GenerateAsync(
         IEnumerable<string> values,

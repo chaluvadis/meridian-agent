@@ -1,18 +1,5 @@
 namespace MeridianAgent.Tests;
 
-using System.Globalization;
-
-using MeridianAgent.Domain.AgentContracts;
-using MeridianAgent.Domain.Entities;
-
-using MeridianAgent.Infrastructure.Data;
-using MeridianAgent.Infrastructure.Scheduling;
-using MeridianAgent.Infrastructure.Services;
-
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
-
 public class WeatherPivotTests
 {
     private static readonly DateTime SavedAt = new(2026, 10, 12, 11, 30, 0, DateTimeKind.Local);

@@ -1,31 +1,16 @@
 namespace MeridianAgent.Infrastructure.Services;
-
-using MeridianAgent.Application;
-using MeridianAgent.Application.Abstractions;
-using MeridianAgent.Domain.Entities;
-using MeridianAgent.Infrastructure.Data;
-
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
-
 /// <summary>
 /// Day-wise chat history backed by SQLite. The service is a singleton (the route guard, the chat,
 /// and the Glance panel all reach for it), so it takes an <see cref="IDbContextFactory{AppDbContext}" />
 /// and creates a short-lived context per operation — the same pattern <see cref="UserProfileService" />
 /// uses, which keeps Blazor Server's shared circuits safe.
 /// </summary>
-public sealed class ChatHistoryService : IChatHistoryService
+public sealed class ChatHistoryService(
+    IDbContextFactory<AppDbContext> contextFactory,
+    ILogger<ChatHistoryService> logger) : IChatHistoryService
 {
-    private readonly IDbContextFactory<AppDbContext> _contextFactory;
-    private readonly ILogger<ChatHistoryService> _logger;
-
-    public ChatHistoryService(
-        IDbContextFactory<AppDbContext> contextFactory,
-        ILogger<ChatHistoryService> logger)
-    {
-        _contextFactory = contextFactory;
-        _logger = logger;
-    }
+    private readonly IDbContextFactory<AppDbContext> _contextFactory = contextFactory;
+    private readonly ILogger<ChatHistoryService> _logger = logger;
 
     public async Task<ChatSession> GetCurrentSessionAsync(CancellationToken cancellationToken = default)
     {

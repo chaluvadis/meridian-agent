@@ -1,8 +1,6 @@
-namespace MeridianAgent.Infrastructure.AI;
-
-using System.ClientModel;
 using System.ClientModel.Primitives;
 
+namespace MeridianAgent.Infrastructure.AI;
 /// <summary>
 /// One retry policy for every model call, shared by the chat client and the embedding generator.
 /// It existed once as a Polly policy in the old Ollama client, and it stays one thing: chat,

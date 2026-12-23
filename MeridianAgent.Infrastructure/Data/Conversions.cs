@@ -2,8 +2,6 @@ namespace MeridianAgent.Infrastructure.Data;
 
 using System.Text.Json;
 
-using MeridianAgent.Domain;
-
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 

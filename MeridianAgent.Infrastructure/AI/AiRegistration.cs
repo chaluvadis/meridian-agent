@@ -1,12 +1,5 @@
 namespace MeridianAgent.Infrastructure.AI;
 
-using Microsoft.Extensions.Configuration;
-
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-
-using OpenAI;
-
 /// <summary>
 /// One <see cref="IChatClient" /> for every agent, wired from the <c>AI</c> configuration section to
 /// the Kilo AI Gateway, and one embedding generator when an embedding model is configured.

@@ -1,8 +1,5 @@
 namespace MeridianAgent.Tests;
 
-using MeridianAgent.Application.Orchestrator;
-using MeridianAgent.Infrastructure.AI.Agents;
-
 public class SynthesizerStructuredResponseTests
 {
     private static SynthesizerAgent CreateAgent(out ScriptedLlmClient client)

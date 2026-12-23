@@ -1,11 +1,4 @@
 namespace MeridianAgent.Infrastructure.Data;
-
-using MeridianAgent.Application.Abstractions;
-
-using MeridianAgent.Domain.Entities;
-
-using MeridianAgent.Infrastructure.External;
-
 /// <summary>
 /// Real venues from OpenStreetMap, around a real position. This is what turns "nearby" from a claim
 /// into a measurement: every venue comes back with coordinates, so distance and travel time can be

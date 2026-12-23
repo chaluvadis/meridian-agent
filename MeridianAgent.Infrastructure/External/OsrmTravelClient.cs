@@ -1,9 +1,4 @@
 namespace MeridianAgent.Infrastructure.External;
-
-using MeridianAgent.Application.Abstractions;
-
-using MeridianAgent.Domain.Entities;
-
 /// <summary>
 /// Driving times from OSRM, so a minute's walk is a fact rather than a number somebody typed into a
 /// data file. Straight-line distance cannot tell a river or a highway apart, which is the whole

@@ -1,7 +1,5 @@
 namespace MeridianAgent.Infrastructure.External;
 
-using MeridianAgent.Domain.Entities;
-
 /// <summary>OpenStreetMap Nominatim geocoding (no API key required; be respectful with request rate).</summary>
 public sealed class NominatimClient
 {

@@ -1,11 +1,5 @@
 namespace MeridianAgent.Tests;
 
-using MeridianAgent.Application;
-
-using MeridianAgent.Infrastructure.Data;
-
-using Microsoft.EntityFrameworkCore;
-
 public class ChatHistoryServiceTests : IDisposable
 {
     private readonly string _directory;

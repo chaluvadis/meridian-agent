@@ -1,7 +1,5 @@
 namespace MeridianAgent.Infrastructure.AI.Agents;
 
-using Microsoft.Extensions.AI;
-
 /// <summary>
 /// Shared plumbing for the four agents: prompt execution against a hosted model, JSON extraction
 /// with the sanitizer fallback, and one validation-feedback retry before failing.

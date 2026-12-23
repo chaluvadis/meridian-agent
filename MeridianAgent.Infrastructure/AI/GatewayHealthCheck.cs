@@ -1,36 +1,23 @@
 namespace MeridianAgent.Infrastructure.AI;
-
-using System.ClientModel;
-
-using Microsoft.Extensions.AI;
-
-using Microsoft.Extensions.Diagnostics.HealthChecks;
-
 /// <summary>
 /// Proves the model key actually works, so a deployment with a rejected, revoked, or empty-balance
 /// key fails its health gate instead of looking green until a traveler asks a question. Without
 /// this, a bad key boots the container healthy and the first user query returns the pipeline's
 /// generic "technical hiccup" fallback.
 /// </summary>
-public sealed class GatewayHealthCheck : IHealthCheck
+public sealed class GatewayHealthCheck(IChatClient chatClient, ILogger<GatewayHealthCheck> logger) : IHealthCheck
 {
     /// <summary>How often a probe is actually sent: one failure must show, but a 30-second poll
     /// should not buy tokens 120 times an hour.</summary>
     private static readonly TimeSpan ProbeInterval = TimeSpan.FromSeconds(60);
 
-    private readonly IChatClient _chatClient;
-    private readonly ILogger<GatewayHealthCheck> _logger;
+    private readonly IChatClient _chatClient = chatClient;
+    private readonly ILogger<GatewayHealthCheck> _logger = logger;
     private readonly Lock _gate = new();
 
     private HealthStatus _lastStatus = HealthStatus.Healthy;
     private string _lastReason = "not probed yet";
     private DateTimeOffset _lastProbe = DateTimeOffset.MinValue;
-
-    public GatewayHealthCheck(IChatClient chatClient, ILogger<GatewayHealthCheck> logger)
-    {
-        _chatClient = chatClient;
-        _logger = logger;
-    }
 
     public async Task<HealthCheckResult> CheckHealthAsync(
         HealthCheckContext context,

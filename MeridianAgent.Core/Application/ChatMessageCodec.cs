@@ -1,9 +1,6 @@
-namespace MeridianAgent.Application;
-
 using System.Text.Json;
-using System.Text.Json.Serialization;
 
-using MeridianAgent.Domain.Entities;
+namespace MeridianAgent.Application;
 
 /// <summary>
 /// Translation between the persisted row (<see cref="ChatMessageEntity" />) and the shape the chat

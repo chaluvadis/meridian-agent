@@ -1,9 +1,5 @@
 namespace MeridianAgent.Tests;
 
-using System.Net;
-
-using MeridianAgent.Infrastructure.External;
-
 public class TravelContextClientTests : IDisposable
 {
     private readonly StubHandler _handler = new();

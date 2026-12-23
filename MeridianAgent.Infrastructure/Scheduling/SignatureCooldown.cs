@@ -5,12 +5,10 @@ namespace MeridianAgent.Infrastructure.Scheduling;
 /// schedulers need the same rule — a suggestion cycle and a weather pivot — and both key on a
 /// signature of the thing being said rather than on time alone.
 /// </summary>
-public sealed class SignatureCooldown
+public sealed class SignatureCooldown(TimeSpan rememberFor)
 {
     private readonly List<Signature> _signatures = new();
-    private readonly TimeSpan _rememberFor;
-
-    public SignatureCooldown(TimeSpan rememberFor) => _rememberFor = rememberFor;
+    private readonly TimeSpan _rememberFor = rememberFor;
 
     public bool IsOnCooldown(string signature)
     {

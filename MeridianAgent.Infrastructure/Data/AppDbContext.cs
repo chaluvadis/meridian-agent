@@ -1,22 +1,12 @@
 namespace MeridianAgent.Infrastructure.Data;
 
-using MeridianAgent.Domain;
-using MeridianAgent.Domain.Entities;
-
-using Microsoft.EntityFrameworkCore;
-
 /// <summary>
 /// SQLite store for structured traveler state — one row per profile, plus the day-wise chat
 /// history the traveler can browse and bookmark. Vector/RAG data still lives in Qdrant and
 /// destination rulebooks stay on disk; this context owns the profile and the transcript.
 /// </summary>
-public sealed class AppDbContext : DbContext
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options)
-        : base(options)
-    {
-    }
-
     public DbSet<UserProfile> Profiles => Set<UserProfile>();
 
     public DbSet<ChatSession> ChatSessions => Set<ChatSession>();

@@ -1,27 +1,14 @@
 namespace MeridianAgent.Infrastructure.AI;
-
-using Microsoft.Extensions.AI;
-
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Abstractions;
-
 /// <summary>
 /// A chat client that answers a transport hiccup with a second attempt instead of handing the
 /// pipeline a dead bundle of tokens. What counts as a hiccup, and how long the backoff is, come from
 /// <see cref="ModelRetryPolicy"/> — the same policy that governs embeddings, so the two can never
 /// disagree about what is worth retrying.
 /// </summary>
-public sealed class RetryingChatClient : DelegatingChatClient
+public sealed class RetryingChatClient(IChatClient innerClient, int retryCount, ILogger? logger = null) : DelegatingChatClient(innerClient)
 {
-    private readonly int _retryCount;
-    private readonly ILogger _logger;
-
-    public RetryingChatClient(IChatClient innerClient, int retryCount, ILogger? logger = null)
-        : base(innerClient)
-    {
-        _retryCount = Math.Max(0, retryCount);
-        _logger = logger ?? NullLogger.Instance;
-    }
+    private readonly int _retryCount = Math.Max(0, retryCount);
+    private readonly ILogger _logger = logger ?? NullLogger.Instance;
 
     public override async Task<ChatResponse> GetResponseAsync(
         IEnumerable<ChatMessage> messages,

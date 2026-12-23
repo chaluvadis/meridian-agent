@@ -5,33 +5,22 @@ namespace MeridianAgent.Infrastructure.Scheduling;
 /// messages. The reactive pipeline is untouched: these messages arrive through the same chat stream,
 /// just visibly tagged as proactive.
 /// </summary>
-public sealed class ProactiveSuggestionScheduler : BackgroundService
+public sealed class ProactiveSuggestionScheduler(
+    IServiceScopeFactory scopeFactory,
+    IProactiveChatNotifier notifier,
+    IChatActivityTracker activity,
+    SignatureCooldown cooldown,
+    WeatherPivotService weatherPivots,
+    IOptions<ProactiveSuggestionsOptions> options,
+    ILogger<ProactiveSuggestionScheduler> logger) : BackgroundService
 {
-    private readonly IServiceScopeFactory _scopeFactory;
-    private readonly IProactiveChatNotifier _notifier;
-    private readonly IChatActivityTracker _activity;
-    private readonly ProactiveSuggestionsOptions _options;
-    private readonly SignatureCooldown _cooldown;
-    private readonly WeatherPivotService _weatherPivots;
-    private readonly ILogger<ProactiveSuggestionScheduler> _logger;
-
-    public ProactiveSuggestionScheduler(
-        IServiceScopeFactory scopeFactory,
-        IProactiveChatNotifier notifier,
-        IChatActivityTracker activity,
-        SignatureCooldown cooldown,
-        WeatherPivotService weatherPivots,
-        IOptions<ProactiveSuggestionsOptions> options,
-        ILogger<ProactiveSuggestionScheduler> logger)
-    {
-        _scopeFactory = scopeFactory;
-        _notifier = notifier;
-        _activity = activity;
-        _cooldown = cooldown;
-        _weatherPivots = weatherPivots;
-        _options = options.Value;
-        _logger = logger;
-    }
+    private readonly IServiceScopeFactory _scopeFactory = scopeFactory;
+    private readonly IProactiveChatNotifier _notifier = notifier;
+    private readonly IChatActivityTracker _activity = activity;
+    private readonly ProactiveSuggestionsOptions _options = options.Value;
+    private readonly SignatureCooldown _cooldown = cooldown;
+    private readonly WeatherPivotService _weatherPivots = weatherPivots;
+    private readonly ILogger<ProactiveSuggestionScheduler> _logger = logger;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {

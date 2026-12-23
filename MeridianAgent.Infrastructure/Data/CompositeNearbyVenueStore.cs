@@ -11,24 +11,16 @@ using MeridianAgent.Application.Abstractions;
 /// The two sources are not equal, which is the point: the file-backed list is a sample of one city,
 /// and the live one is real. Falling back is silent and correct rather than a failure.
 /// </summary>
-public sealed class CompositeNearbyVenueStore : INearbyVenueStore
+public sealed class CompositeNearbyVenueStore(
+    JsonFileNearbyVenueStore fileStore,
+    ILiveVenueSource overpass,
+    ITravelTimeProvider travelTime,
+    ILogger<CompositeNearbyVenueStore> logger) : INearbyVenueStore
 {
-    private readonly JsonFileNearbyVenueStore _fileStore;
-    private readonly ILiveVenueSource _overpass;
-    private readonly ITravelTimeProvider _travelTime;
-    private readonly ILogger<CompositeNearbyVenueStore> _logger;
-
-    public CompositeNearbyVenueStore(
-        JsonFileNearbyVenueStore fileStore,
-        ILiveVenueSource overpass,
-        ITravelTimeProvider travelTime,
-        ILogger<CompositeNearbyVenueStore> logger)
-    {
-        _fileStore = fileStore;
-        _overpass = overpass;
-        _travelTime = travelTime;
-        _logger = logger;
-    }
+    private readonly JsonFileNearbyVenueStore _fileStore = fileStore;
+    private readonly ILiveVenueSource _overpass = overpass;
+    private readonly ITravelTimeProvider _travelTime = travelTime;
+    private readonly ILogger<CompositeNearbyVenueStore> _logger = logger;
 
     public async Task<IReadOnlyList<NearbyVenue>> GetAsync(
         string location,

@@ -2,7 +2,6 @@ namespace MeridianAgent.Infrastructure.Scheduling;
 
 using MeridianAgent.Application;
 using MeridianAgent.Application.Abstractions;
-using MeridianAgent.Domain.AgentContracts;
 using MeridianAgent.Domain.Entities;
 
 using Microsoft.Extensions.Logging;
@@ -16,27 +15,18 @@ using Microsoft.Extensions.Options;
 /// The pivot never invents a rescue. It reads the conditions once, finds the saved plans that put
 /// the traveler outdoors, and hands the Synthesizer only indoor places that are already nearby.
 /// </summary>
-public sealed class WeatherPivotService
+public sealed class WeatherPivotService(
+    IServiceScopeFactory scopeFactory,
+    IProactiveChatNotifier notifier,
+    SignatureCooldown cooldown,
+    IOptions<WeatherPivotOptions> options,
+    ILogger<WeatherPivotService> logger)
 {
-    private readonly IServiceScopeFactory _scopeFactory;
-    private readonly IProactiveChatNotifier _notifier;
-    private readonly ILogger<WeatherPivotService> _logger;
-    private readonly SignatureCooldown _cooldown;
-    private readonly WeatherPivotOptions _options;
-
-    public WeatherPivotService(
-        IServiceScopeFactory scopeFactory,
-        IProactiveChatNotifier notifier,
-        SignatureCooldown cooldown,
-        IOptions<WeatherPivotOptions> options,
-        ILogger<WeatherPivotService> logger)
-    {
-        _scopeFactory = scopeFactory;
-        _notifier = notifier;
-        _cooldown = cooldown;
-        _options = options.Value;
-        _logger = logger;
-    }
+    private readonly IServiceScopeFactory _scopeFactory = scopeFactory;
+    private readonly IProactiveChatNotifier _notifier = notifier;
+    private readonly ILogger<WeatherPivotService> _logger = logger;
+    private readonly SignatureCooldown _cooldown = cooldown;
+    private readonly WeatherPivotOptions _options = options.Value;
 
     /// <summary>
     /// Checks today's saved plans against the weather and, when they conflict, pushes one message.

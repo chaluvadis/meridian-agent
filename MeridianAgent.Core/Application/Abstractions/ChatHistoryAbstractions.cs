@@ -1,6 +1,5 @@
 namespace MeridianAgent.Application.Abstractions;
 
-using MeridianAgent.Domain.Entities;
 
 /// <summary>
 /// Day-wise chat history, persisted so the transcript survives a reload and can be browsed and

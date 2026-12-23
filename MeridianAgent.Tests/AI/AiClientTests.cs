@@ -1,17 +1,4 @@
 namespace MeridianAgent.Tests;
-
-using System.ClientModel;
-
-using Microsoft.Extensions.AI;
-
-using Microsoft.Extensions.Configuration;
-
-using Microsoft.Extensions.DependencyInjection;
-
-using Microsoft.Extensions.Diagnostics.HealthChecks;
-
-using MeridianAgent.Infrastructure.AI;
-
 /// <summary>
 /// The Kilo AI Gateway wiring that replaced the local Ollama host: the key guard, the gateway base
 /// URL, the one-model pipeline decision, the opt-in embeddings, and the transport retries a hosted
@@ -27,7 +14,7 @@ public class AiClientTests
         // The pipeline with no usable model degrades into four agents that all answer with a
         // fallback, so a missing key is a startup failure rather than a quiet one.
         var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>())
+            .AddInMemoryCollection([])
             .Build();
 
         var services = new ServiceCollection();
@@ -430,7 +417,7 @@ public class RetryingChatClientTests
         {
             private readonly int _status = status;
 
-            public List<string> Prompts { get; } = new();
+            public List<string> Prompts { get; } = [];
 
             public Task<ChatResponse> GetResponseAsync(
                 IEnumerable<ChatMessage> messages,

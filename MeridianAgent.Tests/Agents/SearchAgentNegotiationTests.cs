@@ -1,10 +1,4 @@
 namespace MeridianAgent.Tests;
-
-using MeridianAgent.Domain.Entities;
-
-using MeridianAgent.Infrastructure.AI;
-using MeridianAgent.Infrastructure.AI.Agents;
-
 /// <summary>
 /// The Search Agent negotiates instead of refusing: when a soft constraint cannot be met it says so
 /// in "compromise" rather than returning an empty plan, and it only refuses when a hard constraint

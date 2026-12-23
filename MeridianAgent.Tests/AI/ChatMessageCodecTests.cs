@@ -1,7 +1,5 @@
 namespace MeridianAgent.Tests;
 
-using MeridianAgent.Application;
-
 public class ChatMessageCodecTests
 {
     private static readonly DateTime Stamp = new(2026, 10, 12, 14, 30, 0, DateTimeKind.Local);

@@ -1,27 +1,15 @@
 namespace MeridianAgent.Infrastructure.Services;
-
-using MeridianAgent.Application.Abstractions;
-using MeridianAgent.Infrastructure.Data;
-
-using Microsoft.EntityFrameworkCore;
-
 /// <summary>
 /// Profile lifecycle backed by SQLite through EF Core. The service is a singleton (route guards and
 /// the proactive scheduler share it), so it takes an <see cref="IDbContextFactory{AppDbContext}" />:
 /// contexts are short-lived and created per operation, which keeps the singleton safe.
 /// </summary>
-public sealed class UserProfileService : IUserProfileService
+public sealed class UserProfileService(
+    IDbContextFactory<AppDbContext> contextFactory,
+    ILogger<UserProfileService> logger) : IUserProfileService
 {
-    private readonly IDbContextFactory<AppDbContext> _contextFactory;
-    private readonly ILogger<UserProfileService> _logger;
-
-    public UserProfileService(
-        IDbContextFactory<AppDbContext> contextFactory,
-        ILogger<UserProfileService> logger)
-    {
-        _contextFactory = contextFactory;
-        _logger = logger;
-    }
+    private readonly IDbContextFactory<AppDbContext> _contextFactory = contextFactory;
+    private readonly ILogger<UserProfileService> _logger = logger;
 
     public async Task<UserProfile?> GetProfileAsync(
         string profileId = IUserProfileService.DefaultProfileId,

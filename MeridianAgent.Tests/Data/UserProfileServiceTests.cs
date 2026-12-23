@@ -1,10 +1,5 @@
 namespace MeridianAgent.Tests;
 
-using MeridianAgent.Infrastructure.Data;
-
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging.Abstractions;
-
 public class UserProfileServiceTests : IDisposable
 {
     private readonly string _directory;

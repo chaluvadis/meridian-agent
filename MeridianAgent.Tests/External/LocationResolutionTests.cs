@@ -1,15 +1,5 @@
 namespace MeridianAgent.Tests;
 
-using System.Net;
-
-using MeridianAgent.Application.Abstractions;
-
-using MeridianAgent.Domain.AgentContracts;
-using MeridianAgent.Domain.Entities;
-
-using MeridianAgent.Infrastructure.Data;
-using MeridianAgent.Infrastructure.External;
-
 /// <summary>
 /// A position is only worth what can be measured with it. These are the measurements: distance
 /// between two points, a route's minutes, and the venues that turn out to be genuinely around a

@@ -1,8 +1,4 @@
 namespace MeridianAgent.Infrastructure.Data;
-
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-
 /// <summary>
 /// Registers the SQLite-backed profile store for the web project without leaking Entity Framework
 /// providers or namespaces into the presentation layer.

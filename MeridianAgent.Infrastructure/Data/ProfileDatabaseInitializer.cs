@@ -8,21 +8,14 @@ using Microsoft.EntityFrameworkCore;
 /// Applies the SQLite schema on startup and imports the JSON profiles written by pre-SQLite builds,
 /// so the app never runs against a missing database and existing travelers keep their preferences.
 /// </summary>
-public sealed class ProfileDatabaseInitializer
+public sealed class ProfileDatabaseInitializer(
+    IDbContextFactory<AppDbContext> contextFactory,
+    IUserProfileStore legacyStore,
+    ILogger<ProfileDatabaseInitializer> logger)
 {
-    private readonly IDbContextFactory<AppDbContext> _contextFactory;
-    private readonly IUserProfileStore _legacyStore;
-    private readonly ILogger<ProfileDatabaseInitializer> _logger;
-
-    public ProfileDatabaseInitializer(
-        IDbContextFactory<AppDbContext> contextFactory,
-        IUserProfileStore legacyStore,
-        ILogger<ProfileDatabaseInitializer> logger)
-    {
-        _contextFactory = contextFactory;
-        _legacyStore = legacyStore;
-        _logger = logger;
-    }
+    private readonly IDbContextFactory<AppDbContext> _contextFactory = contextFactory;
+    private readonly IUserProfileStore _legacyStore = legacyStore;
+    private readonly ILogger<ProfileDatabaseInitializer> _logger = logger;
 
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {

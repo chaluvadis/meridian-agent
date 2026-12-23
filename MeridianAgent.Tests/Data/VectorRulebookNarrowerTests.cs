@@ -1,13 +1,5 @@
 namespace MeridianAgent.Tests;
 
-using System.Net;
-
-using MeridianAgent.Infrastructure.Data;
-
-using Microsoft.Extensions.AI;
-
-using Microsoft.Extensions.Options;
-
 /// <summary>
 /// The indexing path that turned the OpenAI switch from "the app works" into "the app works *and*
 /// stays indexed": everything is embedded before the collection is touched, so a rejected key or a

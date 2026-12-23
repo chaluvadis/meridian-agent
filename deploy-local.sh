@@ -111,8 +111,8 @@ if [ "$DRY_RUN" = false ]; then
     timeout 10 docker pull hello-world:latest >/dev/null 2>&1 || true
 fi
 
-if [ "$DRY_RUN" = false ] && [ -z "${KILO_API_KEY:-}" ] && ! grep -q '^[[:space:]]*KILO_API_KEY=[^[:space:]]' .env 2>/dev/null; then
-    die "KILO_API_KEY is not set: the web container fails at startup with an 'AI:ApiKey is missing' error and crash-loops. Get your key at https://app.kilo.ai/profile and export it or add it to .env (see .env.example) — the app has no local model to fall back to."
+if [ "$DRY_RUN" = false ] && [ -z "${OPENROUTER_API_KEY:-}" ] && ! grep -q '^[[:space:]]*OPENROUTER_API_KEY=[^[:space:]]' .env 2>/dev/null; then
+    die "OPENROUTER_API_KEY is not set: the web container fails at startup with an 'AI:ApiKey is missing' error and crash-loops. Get your key at https://openrouter.ai/keys and export it or add it to .env (see .env.example) — the app has no local model to fall back to."
 fi
 
 # --- confirmation ------------------------------------------------------------

@@ -19,7 +19,7 @@ public sealed class VectorRulebookNarrower(
     {
         if (_embeddingGenerator is null)
         {
-            // The Kilo Gateway serves chat models only, so this is the default deployment: the
+            // OpenRouter hosts chat models only, so this is the default deployment: the
             // safeguard reads the whole rulebook, which is a handful of rules per destination.
             _logger.LogInformation(
                 "No embedding model configured, so {Destination} keeps its {Count} rule(s) unindexed and the safeguard reads the full rulebook",

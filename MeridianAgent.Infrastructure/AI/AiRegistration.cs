@@ -2,11 +2,11 @@ namespace MeridianAgent.Infrastructure.AI;
 
 /// <summary>
 /// One <see cref="IChatClient" /> for every agent, wired from the <c>AI</c> configuration section to
-/// the Kilo AI Gateway, and one embedding generator when an embedding model is configured.
+/// OpenRouter, and one embedding generator when an embedding model is configured.
 /// </summary>
 /// <remarks>
-/// Why the OpenAI SDK serves a Kilo app: the Kilo AI Gateway
-/// (<see href="https://kilo.ai/docs/gateway"/>) is deliberately OpenAI-compatible — the same
+/// Why the OpenAI SDK serves an OpenRouter app: OpenRouter
+/// (<see href="https://openrouter.ai"/>) is deliberately OpenAI-compatible — the same
 /// <c>POST /chat/completions</c> dialect, the same Bearer-key header, the same <c>response_format</c>
 /// switch for JSON mode — so the only difference from calling OpenAI directly is the base URL. That
 /// keeps the JSON parsing, retry, and one-model-per-agent plumbing identical while the model behind
@@ -30,8 +30,8 @@ public static class AiRegistration
         if (string.IsNullOrWhiteSpace(bound.ApiKey))
         {
             throw new InvalidOperationException(
-                "AI:ApiKey is missing. Set KILO_API_KEY (or AI__ApiKey) from " +
-                "https://app.kilo.ai/profile — the app has no local model to fall back to.");
+                "AI:ApiKey is missing. Set OPENROUTER_API_KEY (or AI__ApiKey) from " +
+                "https://openrouter.ai/keys — the app has no local model to fall back to.");
         }
 
         if (!Uri.TryCreate(bound.BaseUrl, UriKind.Absolute, out var baseUrl))
@@ -66,7 +66,7 @@ public static class AiRegistration
             bound.RetryCount,
             serviceProvider.GetService<ILogger<RetryingChatClient>>()));
 
-        // The Kilo Gateway hosts chat models only, so embeddings are opt-in: when an embedding model
+        // OpenRouter hosts chat models only, so embeddings are opt-in: when an embedding model
         // is configured the rulebook is indexed and the safeguard searches it by similarity, and
         // when it is not the safeguard reads the full rulebook (see VectorRulebookNarrower).
         if (bound.EmbeddingsConfigured)
@@ -85,7 +85,7 @@ public static class AiRegistration
     /// The gateway client every model call goes through. Two settings mark the boundary with local
     /// inference:
     /// <list type="bullet">
-    /// <item><c>Endpoint</c> — the Kilo AI Gateway base URL. Every other OpenAI-compatible host works
+    /// <item><c>Endpoint</c> — the OpenRouter base URL. Every other OpenAI-compatible host works
     /// the same way by pointing this at it, which is what keeps the switch a one-line config
     /// change.</item>
     /// <item><c>RetryPolicy</c> — the SDK retries three times on its own, which stacked under

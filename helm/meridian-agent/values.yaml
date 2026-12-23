@@ -23,7 +23,7 @@ web:
       memory: "512Mi"
   env:
     KILO_API_KEY: ""
-    AI_BASE_URL: "https://api.kilo.ai/api/gateway"
+    AI_BASE_URL: "https://openrouter.ai/api/v1"
     AI_MODEL: "anthropic/claude-sonnet-4.6"
     AI_TEMPERATURE: "0.2"
     AI_MAX_TOKENS: "2048"

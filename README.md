@@ -1,15 +1,15 @@
 # The Meridian Agent
 
 A hyper-personalized, privacy-first travel companion. Four agents run on one hosted model —
-`anthropic/claude-sonnet-4.6` served through the [Kilo AI Gateway](https://kilo.ai/docs/gateway) —
+`anthropic/claude-sonnet-4` served through [OpenRouter](https://openrouter.ai) —
 and cooperate as a pipeline that adapts to the traveler's preferences and the reality around them —
 weather, time of day, energy — while a "quiet guardian" agent flags local rules with friendly fixes.
 
-The gateway is a single OpenAI-compatible endpoint that fronts hundreds of models (Anthropic,
+OpenRouter is a single OpenAI-compatible endpoint that fronts hundreds of models (Anthropic,
 Google, xAI, DeepSeek, MiniMax, …) behind one API key, so the whole pipeline is one model and one
 config line away from being any of them: switch models by editing `AI__Model`, and swap hosts by
 editing `AI__BaseUrl`. There is no GPU, no 4 GB of model weights in RAM, and no first-request cold
-start; the trade is an API key (`KILO_API_KEY`).
+start; the trade is an API key (`OPENROUTER_API_KEY`).
 
 ```
 User query ──► Context ──► Search ──► Safeguard ──► Synthesizer ──► user
@@ -18,13 +18,13 @@ User query ──► Context ──► Search ──► Safeguard ──► Synt
 
 | Agent | Model | Job |
 | --- | --- | --- |
-| Context | `anthropic/claude-sonnet-4.6` | Reduce the profile to the constraints that matter for *this* query |
-| Search | `anthropic/claude-sonnet-4.6` | Propose 1–3 venues that fit the constraints *and* the current reality |
-| Safeguard | `anthropic/claude-sonnet-4.6` | Check the plan against the destination rulebook; flag with gentle fixes |
-| Synthesizer | `anthropic/claude-sonnet-4.6` | The only voice the user hears; streams the final concierge response |
-| JSON repair | `anthropic/claude-sonnet-4.6` | Repairs a reply that came back without usable JSON |
+| Context | `anthropic/claude-sonnet-4` | Reduce the profile to the constraints that matter for *this* query |
+| Search | `anthropic/claude-sonnet-4` | Propose 1–3 venues that fit the constraints *and* the current reality |
+| Safeguard | `anthropic/claude-sonnet-4` | Check the plan against the destination rulebook; flag with gentle fixes |
+| Synthesizer | `anthropic/claude-sonnet-4` | The only voice the user hears; streams the final concierge response |
+| JSON repair | `anthropic/claude-sonnet-4` | Repairs a reply that came back without usable JSON |
 
-Every agent emits JSON (forced with the chat-completions `response_format`, which the gateway
+Every agent emits JSON (forced with the chat-completions `response_format`, which OpenRouter
 supports), parsed tamper-proof with the `JsonExtractor` (strips markdown fences, repairs trailing
 commas) and an LLM JSON-sanitizer fallback, with one validation-feedback retry per agent. Transport
 failures are retried with exponential backoff by `RetryingChatClient` (rate limits and 5xx only — a
@@ -32,7 +32,7 @@ rejected key fails fast and says so in the log).
 
 ### Vector search is optional
 
-The Kilo Gateway serves chat models only, so there is no embedding model to index the rulebook with
+OpenRouter serves chat models only, so there is no embedding model to index the rulebook with
 by default. Without one, the safeguard reads the full rulebook — a handful of rules per destination,
 so the loss is negligible and the guardrails stay intact. Point `AI__EmbeddingModel` (and
 `Qdrant__VectorSize`) at any embedding-capable OpenAI-compatible host to switch the Qdrant vector
@@ -46,7 +46,7 @@ MeridianAgent/
 ├── MeridianAgent.Core/            Domain + Application: no external dependencies
 │   ├── Domain/                    Entities, enums, agent contracts (records), exceptions
 │   └── Application/               TravelQueryOrchestrator, AgentBlackboard, agent/store abstractions, DTOs
-├── MeridianAgent.Infrastructure/  Kilo Gateway client (Microsoft.Extensions.AI), the 4 agents, Qdrant
+├── MeridianAgent.Infrastructure/  OpenRouter client (Microsoft.Extensions.AI), the 4 agents, Qdrant
 │                                  vector store (optional), Nominatim / OSRM / OpenWeatherMap clients,
 │                                  JSON file stores
 ├── MeridianAgent.Web/             Blazor Web App (Interactive Server) + Minimal API /health
@@ -61,10 +61,10 @@ MeridianAgent/
 ## Prerequisites
 
 - .NET SDK `11.0.100-rc.1` (pinned in `global.json`)
-- A Kilo API key from [app.kilo.ai/profile](https://app.kilo.ai/profile), set as `KILO_API_KEY`
+- An OpenRouter API key from [https://openrouter.ai/keys](https://openrouter.ai/keys), set as `OPENROUTER_API_KEY`
   (compose passes it as `AI__ApiKey`). The app refuses to start without one — there is no local
   model to fall back to. List the models your key can use with:
-  `curl https://api.kilo.ai/api/gateway/models`.
+  `curl https://openrouter.ai/api/v1/models`.
 - Optional: Qdrant on `http://localhost:6333` and an OpenWeatherMap key for live weather.
   Both degrade gracefully — without them the app uses the file-backed rulebook and
   `samples/travel_context.json`.
@@ -72,7 +72,7 @@ MeridianAgent/
 ## Run locally
 
 ```bash
-export KILO_API_KEY=...
+export OPENROUTER_API_KEY=...
 dotnet run --project MeridianAgent.Web
 ```
 
@@ -97,10 +97,10 @@ All settings come from configuration / environment variables (double underscore 
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `AI__BaseUrl` | `https://api.kilo.ai/api/gateway` | Gateway base URL; must be https (plain `http://` only for a loopback address, since the key rides in the Authorization header) |
-| `AI__ApiKey` | *(empty)* | Kilo API key (export as `KILO_API_KEY`) — required, the app fails fast without it |
-| `AI__Model` | `anthropic/claude-sonnet-4.6` | Chat model every agent and the JSON repair fallback use |
-| `AI__EmbeddingModel` | *(empty)* | Embeddings for Qdrant; empty = off, since the gateway hosts chat models only |
+| `AI__BaseUrl` | `https://openrouter.ai/api/v1` | OpenRouter base URL; must be https (plain `http://` only for a loopback address, since the key rides in the Authorization header) |
+| `AI__ApiKey` | *(empty)* | OpenRouter API key (export as `OPENROUTER_API_KEY`) — required, the app fails fast without it |
+| `AI__Model` | `anthropic/claude-sonnet-4` | Chat model every agent and the JSON repair fallback use |
+| `AI__EmbeddingModel` | *(empty)* | Embeddings for Qdrant; empty = off, since OpenRouter hosts chat models only |
 | `AI__RequestTimeoutSeconds` | `120` | Per-request timeout |
 | `AI__RetryCount` | `2` | Retries with exponential backoff for rate limits and 5xx |
 | `AI__Temperature` | `0.2` | Sampling temperature when an agent does not choose its own |
@@ -130,7 +130,7 @@ venues from the nearby list, and stay silent when nothing clears the confidence 
 
 No model is hardcoded at the call site: each agent takes its model as a constructor argument with a
 default (`AiOptions.DefaultModel`), so pointing the pipeline at a different model —
-`anthropic/claude-haiku-4.5` for speed and cost, `kilo-auto/efficient` for the gateway's own
+`anthropic/claude-haiku-3.5` for speed and cost, `openrouter/auto` for OpenRouter's own
 difficulty routing — is a one-line change to `AI__Model`, with no rebuild. The same applies to the
 whole host: setting `AI__BaseUrl` back to `https://api.openai.com/v1` restores the OpenAI path.
 
@@ -228,14 +228,14 @@ and latency; each pipeline stage is logged at start and completion, and the shar
 ## Docker
 
 ```bash
-cp .env.example .env              # add KILO_API_KEY (required) and Weather key if you have one
+cp .env.example .env              # add OPENROUTER_API_KEY (required) and Weather key if you have one
 docker compose up -d              # builds the web app, starts qdrant + osrm + overpass
 open http://localhost:8080/health
 ```
 
 The stack is `meridian-web` + `qdrant` (vector search, idle until an embedding model is configured) +
-`osrm`/`overpass` (routing and venue lookup). There is no local model server: the app talks to the
-Kilo AI Gateway over HTTPS, so the only required secret is `KILO_API_KEY`, which compose passes to
+`osrm`/`overpass` (routing and venue lookup). There is no local model server: the app talks to
+OpenRouter over HTTPS, so the only required secret is `OPENROUTER_API_KEY`, which compose passes to
 the container as `AI__ApiKey`. The app fails fast and loudly at startup when it is missing.
 
 `osrm` and `overpass` each download a UAE region extract and build it on first run (15–30 minutes

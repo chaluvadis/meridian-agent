@@ -9,11 +9,11 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_URLS=http://+:8080
-      # The hosted model: the Kilo AI Gateway (https://kilo.ai/docs/gateway) with a Kilo key.
-      # Set KILO_API_KEY in your .env (or in the Coolify environment panel). One OpenAI-compatible
+      # The hosted model: OpenRouter (https://openrouter.ai) with an OpenRouter key.
+      # Set OPENROUTER_API_KEY in your .env (or in the Coolify environment panel). One OpenAI-compatible
       # endpoint, hundreds of models, no local model server and no 4GB of weights in RAM.
-      - AI__ApiKey=${KILO_API_KEY:-}
-      - AI__BaseUrl=${AI_BASE_URL:-https://api.kilo.ai/api/gateway}
+      - AI__ApiKey=${OPENROUTER_API_KEY:-}
+      - AI__BaseUrl=${AI_BASE_URL:-https://openrouter.ai/api/v1}
       # Model knobs pass through from .env, so switching chat models really changes what runs.
       - AI__Model=${AI_MODEL:-anthropic/claude-sonnet-4.6}
       # Left empty by default: the gateway hosts chat models only, so there are no embeddings and the

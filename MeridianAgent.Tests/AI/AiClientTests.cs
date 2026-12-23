@@ -1,6 +1,6 @@
 namespace MeridianAgent.Tests;
 /// <summary>
-/// The Kilo AI Gateway wiring that replaced the local Ollama host: the key guard, the gateway base
+/// The OpenRouter wiring that replaced the local Ollama host: the key guard, the gateway base
 /// URL, the one-model pipeline decision, the opt-in embeddings, and the transport retries a hosted
 /// API earns that a local one did not.
 /// </summary>
@@ -22,7 +22,7 @@ public class AiClientTests
         var exception = Assert.Throws<InvalidOperationException>(() =>
             services.AddMeridianAi(configuration));
 
-        Assert.Contains("KILO_API_KEY", exception.Message);
+        Assert.Contains("OPENROUTER_API_KEY", exception.Message);
     }
 
     [Fact]
@@ -35,7 +35,7 @@ public class AiClientTests
         var exception = Assert.Throws<InvalidOperationException>(() =>
             services.AddMeridianAi(Configuration(
                 ("AI:ApiKey", FakeKey),
-                ("AI:BaseUrl", "http://api.kilo.ai/api/gateway"))));
+                ("AI:BaseUrl", "http://openrouter.ai/api/v1"))));
 
         Assert.Contains("https", exception.Message);
     }
@@ -82,7 +82,7 @@ public class AiClientTests
     [Fact]
     public void AddMeridianAi_LeavesEmbeddingsOutUntilOneIsConfigured()
     {
-        // The Kilo Gateway serves chat models only, so an unset embedding model must mean "no
+        // OpenRouter serves chat models only, so an unset embedding model must mean "no
         // embedding generator" rather than "register one that fails on first use": the narrower
         // then reads the full rulebook instead of indexing nothing.
         var services = new ServiceCollection();
@@ -131,7 +131,7 @@ public class AiClientTests
     }
 
     [Fact]
-    public void AddMeridianAi_DefaultsToTheKiloGatewayAndItsBalancedModel()
+    public void AddMeridianAi_DefaultsToOpenRouterAndItsBalancedModel()
     {
         var services = new ServiceCollection();
         services.AddMeridianAi(Configuration(("AI:ApiKey", FakeKey)));
@@ -139,8 +139,8 @@ public class AiClientTests
         using var provider = services.BuildServiceProvider();
         var options = provider.GetRequiredService<IOptions<AiOptions>>().Value;
 
-        Assert.Equal("https://api.kilo.ai/api/gateway", options.BaseUrl);
-        Assert.Equal("anthropic/claude-sonnet-4.6", options.Model);
+        Assert.Equal("https://openrouter.ai/api/v1", options.BaseUrl);
+        Assert.Equal("anthropic/claude-sonnet-4", options.Model);
         Assert.Empty(options.EmbeddingModel);
         Assert.False(options.EmbeddingsConfigured);
         Assert.Equal(AiOptions.DefaultBaseUrl, options.BaseUrl);

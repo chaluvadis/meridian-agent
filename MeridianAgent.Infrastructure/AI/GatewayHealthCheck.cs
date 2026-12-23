@@ -53,11 +53,11 @@ public sealed class GatewayHealthCheck(IChatClient chatClient, ILogger<GatewayHe
 
             if (fatal)
             {
-                _logger.LogError(ex, "The Kilo gateway returned HTTP {Status} for the configured API key", ex.Status);
+                _logger.LogError(ex, "The OpenRouter gateway returned HTTP {Status} for the configured API key", ex.Status);
             }
             else
             {
-                _logger.LogWarning(ex, "The Kilo gateway returned HTTP {Status} for a probe", ex.Status);
+                _logger.LogWarning(ex, "The OpenRouter gateway returned HTTP {Status} for a probe", ex.Status);
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -66,7 +66,7 @@ public sealed class GatewayHealthCheck(IChatClient chatClient, ILogger<GatewayHe
             // says nothing about the key and the next traveler query may well succeed.
             _lastStatus = HealthStatus.Degraded;
             _lastReason = $"the gateway probe failed: {ex.Message}";
-            _logger.LogWarning(ex, "The Kilo gateway probe failed");
+            _logger.LogWarning(ex, "The OpenRouter gateway probe failed");
         }
 
         return Build(_lastStatus, _lastReason);

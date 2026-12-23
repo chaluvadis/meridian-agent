@@ -25,7 +25,7 @@ builder.Services.AddSignalR();
 builder.Services
     .AddHealthChecks()
     .AddCheck<GatewayHealthCheck>("gateway", tags: new[] { "ready" });
-// The hosted model: one IChatClient every agent asks for JSON, from the Kilo AI Gateway (or any
+// The hosted model: one IChatClient every agent asks for JSON, from OpenRouter (or any
 // OpenAI-compatible host set in AI:BaseUrl). Registered before the agents so their constructor
 // injection resolves.
 builder.Services.AddMeridianAi(builder.Configuration);
@@ -67,8 +67,8 @@ builder.Services.AddSingleton<ITravelTimeProvider>(services =>
         services.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(OsrmTravelClient)),
         services.GetRequiredService<IOptions<OsrmOptions>>(),
         services.GetRequiredService<ILogger<OsrmTravelClient>>()));
-// The embedding generator is only registered when an embedding model is configured — the Kilo
-// Gateway hosts chat models only — so it is resolved with GetService rather than injected: null
+// The embedding generator is only registered when an embedding model is configured — OpenRouter
+// hosts chat models only — so it is resolved with GetService rather than injected: null
 // means "search the full rulebook", which is what the narrower then does.
 builder.Services.AddSingleton<VectorRulebookNarrower>(serviceProvider =>
     new VectorRulebookNarrower(
